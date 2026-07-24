@@ -12,6 +12,11 @@ const navItems = [
   { href: "/settings", label: "事業者情報" },
 ];
 
+/**
+ * ログインが必要なページ（`(app)`配下）に共通のサイドバー・ヘッダーを
+ * 提供するシェル。認証状態の確認が済むまではローディング表示を出し、
+ * 未ログインと判明した時点で/loginへリダイレクトする認可ガードも兼ねる。
+ */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();

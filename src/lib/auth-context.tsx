@@ -29,10 +29,17 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/**
+ * ログイン状態をアプリ全体に配布するプロバイダー。
+ *
+ * マウント時に`/auth/me`を呼んでlocalStorageのトークンが有効かを確認し、
+ * 各ページはuseAuth()経由でuser/isLoadingを参照するだけでよい設計にしている。
+ */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  /** ログイン中ユーザー情報をサーバーから再取得する（プロフィール更新後などに使用）。 */
   const refreshUser = useCallback(async () => {
     try {
       const response = await api.get<{ data: User }>("/auth/me");

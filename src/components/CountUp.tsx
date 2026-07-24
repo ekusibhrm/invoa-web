@@ -10,6 +10,13 @@ interface CountUpProps {
   className?: string;
 }
 
+/**
+ * 数値を0から最終値までカウントアップさせる表示コンポーネント。
+ *
+ * 初期状態は常に最終値（`value`）をそのまま表示するため、JSが動く前でも
+ * SEO・アクセシビリティ上は正しい値が見える。要素が画面内に入った時だけ
+ * requestAnimationFrameでカウントアップ演出を開始する。
+ */
 export function CountUp({
   value,
   prefix = "",

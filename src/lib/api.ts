@@ -17,6 +17,12 @@ export function setToken(token: string | null): void {
   }
 }
 
+/**
+ * APIからのエラーレスポンスを表す例外。
+ *
+ * Laravelのバリデーションエラー形式（`{ message, errors }`）をそのまま
+ * 保持し、フォーム側でフィールドごとのエラー表示に使えるようにしている。
+ */
 export class ApiError extends Error {
   status: number;
   errors: Record<string, string[]>;
@@ -33,6 +39,12 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * invoa-apiへの共通fetchラッパー。
+ *
+ * Bearerトークンの付与、JSONのシリアライズ/デシリアライズ、
+ * エラーレスポンスの{@link ApiError}への変換をここに集約している。
+ */
 async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -77,6 +89,12 @@ export const api = {
   delete: <T>(path: string) => request<T>(path, { method: "DELETE" }),
 };
 
+/**
+ * 見積書・請求書PDFを取得し、ブラウザのダウンロードとして保存する。
+ *
+ * 認証が必要なエンドポイントのため単純な`<a href>`では取得できず、
+ * fetchでBlobとして取得してからObject URL経由でダウンロードさせている。
+ */
 export async function downloadInvoicePdf(invoiceId: number, filename: string): Promise<void> {
   const token = getToken();
   const response = await fetch(`${API_BASE_URL}/invoices/${invoiceId}/pdf`, {

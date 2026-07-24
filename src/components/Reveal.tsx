@@ -7,6 +7,14 @@ interface RevealProps {
   className?: string;
 }
 
+/**
+ * スクロールで要素が画面内に入ったときにフェードインさせるラッパー。
+ *
+ * 子要素はサーバーレンダリング時点から通常表示されており（JS無効環境でも
+ * 内容は見える）、IntersectionObserverが交差を検知した瞬間にCSSクラスを
+ * 直接付与してアニメーションを開始する。Reactのstateを介さないため、
+ * `prefers-reduced-motion`環境ではそもそも何もしない。
+ */
 export function Reveal({ children, className = "" }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 

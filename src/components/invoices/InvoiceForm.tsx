@@ -98,6 +98,11 @@ export function InvoiceForm({ invoice, onSubmit, submitLabel }: InvoiceFormProps
     setValues((prev) => ({ ...prev, items: prev.items.filter((_, i) => i !== index) }));
   }
 
+  /**
+   * 明細と税率から小計・消費税額・合計をその場で計算する。
+   * サーバー側（Invoice::recalculateTotals）と同じ計算式を
+   * クライアントでも再現し、保存前にリアルタイムで金額を表示する。
+   */
   const totals = useMemo(() => {
     const subtotal = values.items.reduce(
       (sum, item) => sum + Number(item.quantity || 0) * Number(item.unit_price || 0),

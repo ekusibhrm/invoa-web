@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# INVOA Web
 
-## Getting Started
+フリーランス・小規模事業者向けの見積書・請求書管理サービス「INVOA」のフロントエンドです。
+[Next.js](https://nextjs.org/)（App Router）で構築しており、バックエンドの
+[invoa-api](../invoa-api)（Laravel）が提供するAPIを利用します。
 
-First, run the development server:
+## 概要
+
+見積書・請求書の作成・編集、クライアント管理、入出金の可視化、PDFダウンロードまでを
+ブラウザから操作できるSPAです。バックエンドとは分離した構成にし、トークン認証で
+API連携を行っています。
+
+## 主な機能
+
+- **ランディングページ**: サービス紹介
+- **認証**: 新規登録・ログイン・ログアウト（トークンはlocalStorageに保存しBearer認証）
+- **ダッシュボード**: 入金済み・請求中の金額、下書き件数、クライアント数をアニメーション付きで表示
+- **クライアント管理**: 取引先の一覧・検索・登録・編集・削除、取引履歴の確認
+- **見積書・請求書管理**: 種別・ステータスによる絞り込み、明細行の追加・削除とリアルタイムの金額計算、PDFダウンロード
+- **事業者情報設定**: 会社名・住所・振込先などPDFに記載される発行者情報の編集
+
+## 技術スタック
+
+| 分類 | 技術 |
+| --- | --- |
+| フレームワーク | Next.js 16（App Router） |
+| 言語 | TypeScript |
+| スタイリング | Tailwind CSS v4 |
+| フォント | Noto Sans JP（next/font） |
+| API通信 | 素のfetchによる自前のAPIクライアント |
+
+## 設計のポイント
+
+- **APIクライアントを薄く自作**: `src/lib/api.ts`でトークンの付与・エラーハンドリング（Laravelのバリデーションエラー形式に対応）を共通化
+- **認証状態はReact Contextで管理**: `AuthProvider`がマウント時に`/auth/me`を叩いてログイン状態を復元し、各ページはこれを参照するだけで済むようにしている
+- **SSRセーフなスクロールアニメーション**: `Reveal`/`CountUp`コンポーネントは、JavaScriptが無効な環境でもサーバーレンダリング時点で最終的な表示内容が見える設計にした上で、`IntersectionObserver`で演出を加える構成
+- **見積書・請求書フォームの金額計算はクライアント側でリアルタイム計算**し、保存時にサーバー側の計算結果で確定する（表示の即時性とサーバー側の正としての計算を両立）
+
+## セットアップ
 
 ```bash
+npm install
+cp .env.local.example .env.local  # NEXT_PUBLIC_API_URL に invoa-api のURLを設定
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`invoa-api`をあらかじめ起動しておく必要があります（デフォルトは `http://localhost:8180/api`）。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 関連リポジトリ
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- バックエンド: [invoa-api](../invoa-api)（Laravel）
